@@ -1,5 +1,8 @@
+# GitHub only reads this file from the default branch (main).
 version: 2
+
 updates:
+  # Python dependencies: groups routine updates to reduce PR noise
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
@@ -9,8 +12,24 @@ updates:
       # 49+ has no Intel Mac wheels, so raising the minimum breaks setup there (#445)
       - dependency-name: "cryptography"
         versions: [">=49"]
+    groups:
+      python-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+      python-major:
+        update-types:
+          - "major"
 
+  # GitHub Actions workflows: groups all updates into a single monthly PR
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
+    open-pull-requests-limit: 5
+    groups:
+      actions-updates:
+        update-types:
+          - "major"
+          - "minor"
+          - "patch"
